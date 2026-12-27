@@ -4,6 +4,10 @@ This repository is the official PyTorch implementation of **C₃Net: Cross-Cue C
 
 C₃Net revisits multi-cue camouflaged object detection (COD) from the perspective of local trust allocation. It integrates three core components—Boundary Expansion and Reconstruction Module (**BERM**), Cross-Cue Collaborative Adaptive Mechanism (**CCAM**), and Residual Refinement Module (**RRM**)—and provides three backbone configurations (`C3Net-R`, `C3Net-S`, and `C3Net-RS`).
 
+## Acknowledgements
+
+We sincerely thank **Deng-Ping Fan** and **Bojian Zhang** for their insightful discussions, valuable suggestions, and helpful feedback on this work. We also acknowledge the open-source contributions of [Depth Anything](https://github.com/LiheYoung/Depth-Anything) and [PySODMetrics](https://github.com/lartpang/PySODMetrics).
+
 ## Requirements
 
 * `Python >= 3.9` (tested with `Python 3.9`)
@@ -32,11 +36,13 @@ export OMP_NUM_THREADS=4
 
 ### 1. Datasets
 
-The four public COD benchmark datasets (RGB images, ground-truth masks, and pre-computed depth maps) are packaged in `Data.zip`:
+The four public COD benchmark datasets (RGB images, ground-truth masks, and pre-computed relative depth maps estimated with [Depth Anything](https://github.com/LiheYoung/Depth-Anything)) are packaged in `Data.zip`:
 
 | Resource | Download Link | Extraction Code |
 | :--- | :--- | :---: |
 | `Data.zip` (`CHAMELEON`, `CAMO`, `COD10K`, `NC4K`) | [Baidu Netdisk](https://pan.baidu.com/s/1z_tSA9Mw42YAxe311An4yA?pwd=6ir9) | `6ir9` |
+
+> For custom images or your own training split, please generate the corresponding relative depth maps (`Depth/`) using [Depth Anything (CVPR 2024)](https://github.com/LiheYoung/Depth-Anything).
 
 Unzip `Data.zip` into the project root so the directory structure matches:
 
