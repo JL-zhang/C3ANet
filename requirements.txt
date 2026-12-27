@@ -1,0 +1,13 @@
+# Runtime Environment
+# Python >= 3.9 (tested with Python 3.9)
+# CUDA >= 11.8 (tested with CUDA 12.x; CPU fallback supported)
+# PyTorch >= 1.12.0 (tested with PyTorch 2.x)
+
+torch>=1.12.0
+torchvision>=0.13.0
+timm>=0.9.8
+numpy>=1.21.0
+opencv-python>=4.5.0
+Pillow>=9.0.0
+tqdm>=4.62.0
+py-sod-metrics>=0.2.0
