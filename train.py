@@ -22,7 +22,7 @@ def parse_args():
     parser.add_argument("--variant", type=str, default="RS", choices=["R", "S", "RS"])
     parser.add_argument("--data_root", type=str, default="./data/TrainDataset")
     parser.add_argument("--img_size", type=int, default=504)
-    parser.add_argument("--epochs", type=int, default=100)
+    parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--batch_size", type=int, default=8)
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--weight_decay", type=float, default=1e-4)

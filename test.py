@@ -15,7 +15,7 @@ def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument("--variant", type=str, default="RS", choices=["R", "S", "RS"])
     parser.add_argument("--ckpt", type=str, required=True)
-    parser.add_argument("--data_root", type=str, default="./data/TestDataset")
+    parser.add_argument("--data_root", type=str, default="./Data")
     parser.add_argument("--datasets", type=str, nargs="+", default=["CHAMELEON", "CAMO", "COD10K", "NC4K"])
     parser.add_argument("--img_size", type=int, default=504)
     parser.add_argument("--save_dir", type=str, default="./results")

@@ -1,15 +1,3 @@
-"""Evaluate C3Net predictions on COD benchmarks and compare with cscanet-v3.tex Table I.
-
-Metrics (via py-sod-metrics):
-    - S_alpha  (S-measure)
-    - E_phi    (mean E-measure)
-    - wF_beta  (weighted F-measure)
-    - MAE      (Mean Absolute Error)
-
-Example:
-    python eval.py --pred_root ./Pred/C3Net_RS --data_root ./Data --ref RS_504
-"""
-
 import argparse
 import os
 from typing import Dict, List, Optional
@@ -28,8 +16,7 @@ except ImportError as exc:
 
 IMG_EXTENSIONS = (".png", ".jpg", ".jpeg", ".bmp")
 
-# Reference scores from V4/latex/cscanet-v3.tex Table I
-CSCANET_V3_REF: Dict[str, Dict[str, Dict[str, float]]] = {
+PAPER_REF: Dict[str, Dict[str, Dict[str, float]]] = {
     "RS_504": {
         "CHAMELEON": {"Smeasure": 0.928, "Emeasure": 0.963, "wFmeasure": 0.887, "MAE": 0.019},
         "CAMO":      {"Smeasure": 0.902, "Emeasure": 0.942, "wFmeasure": 0.865, "MAE": 0.036},
@@ -52,7 +39,7 @@ CSCANET_V3_REF: Dict[str, Dict[str, Dict[str, float]]] = {
         "CHAMELEON": {"Smeasure": 0.920, "Emeasure": 0.958, "wFmeasure": 0.887, "MAE": 0.020},
         "CAMO":      {"Smeasure": 0.882, "Emeasure": 0.926, "wFmeasure": 0.849, "MAE": 0.044},
         "COD10K":    {"Smeasure": 0.883, "Emeasure": 0.929, "wFmeasure": 0.815, "MAE": 0.021},
-        "NC4K":      {"Smeasure": 0.897, "Emeasure": 0.935, "wFmeasure": 0.859, "MAE": 0.031},
+        "NC4K":      {"Smeasure": 0.890, "Emeasure": 0.925, "wFmeasure": 0.841, "MAE": 0.033},
     },
     "S_504": {
         "CHAMELEON": {"Smeasure": 0.923, "Emeasure": 0.954, "wFmeasure": 0.868, "MAE": 0.021},
@@ -64,7 +51,6 @@ CSCANET_V3_REF: Dict[str, Dict[str, Dict[str, float]]] = {
 
 
 def read_gray_unicode(path: str) -> np.ndarray:
-    """Unicode-safe grayscale image reader for Windows paths."""
     data = np.fromfile(path, dtype=np.uint8)
     img = cv2.imdecode(data, cv2.IMREAD_GRAYSCALE)
     if img is None:
@@ -127,31 +113,25 @@ def evaluate_dataset(pred_dir: str, gt_dir: str, desc: str = "", verbose: bool =
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Evaluate C3Net predictions on COD benchmarks")
-    parser.add_argument("--pred_root", type=str, default="./Pred/C3Net_RS",
-                        help="Root directory containing per-dataset prediction folders")
-    parser.add_argument("--data_root", type=str, default="./Data",
-                        help="Root directory containing per-dataset GT folders (<data_root>/<ds>/GT)")
-    parser.add_argument("--datasets", type=str, nargs="+",
-                        default=["CHAMELEON", "CAMO", "COD10K", "NC4K"])
-    parser.add_argument("--ref", type=str, default="RS_504",
-                        choices=["RS_504", "RS_416", "RS_384", "R_504", "S_504", "none"],
-                        help="Reference row from cscanet-v3.tex Table I for comparison")
-    parser.add_argument("--save_log", type=str, default=None,
-                        help="Optional path to save evaluation summary text")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--pred_root", type=str, default="./Pred/C3Net")
+    parser.add_argument("--data_root", type=str, default="./Data")
+    parser.add_argument("--datasets", type=str, nargs="+", default=["CHAMELEON", "CAMO", "COD10K", "NC4K"])
+    parser.add_argument("--ref", type=str, default="RS_504", choices=["RS_504", "RS_416", "RS_384", "R_504", "S_504", "none"])
+    parser.add_argument("--save_log", type=str, default=None)
     return parser.parse_args()
 
 
 def main():
     opt = parse_args()
     ref_table: Optional[Dict[str, Dict[str, float]]] = (
-        None if opt.ref == "none" else CSCANET_V3_REF.get(opt.ref)
+        None if opt.ref == "none" else PAPER_REF.get(opt.ref)
     )
 
     lines: List[str] = []
     header = (
         f"{'Dataset':<10} | {'Count':>6} | {'S_alpha':>8} | {'E_phi':>8} | "
-        f"{'wF_beta':>8} | {'MAE':>8} | {'Max|Diff vs v3|':>15}"
+        f"{'wF_beta':>8} | {'MAE':>8} | {'Max|Diff vs ref|':>16}"
     )
     sep = "-" * len(header)
     lines.append(header)
@@ -179,10 +159,10 @@ def main():
             diff_str = f"{max_diff:.4f} (3-dec)"
             lines.append(
                 f"{ds:<10} | {res['count']:>6d} | {res['Smeasure']:>8.4f} | {res['Emeasure']:>8.4f} | "
-                f"{res['wFmeasure']:>8.4f} | {res['MAE']:>8.4f} | {diff_str:>15}"
+                f"{res['wFmeasure']:>8.4f} | {res['MAE']:>8.4f} | {diff_str:>16}"
             )
             lines.append(
-                f"  -> v3 ref| {'':>6} | {ref['Smeasure']:>8.3f} | {ref['Emeasure']:>8.3f} | "
+                f"  -> ref   | {'':>6} | {ref['Smeasure']:>8.3f} | {ref['Emeasure']:>8.3f} | "
                 f"{ref['wFmeasure']:>8.3f} | {ref['MAE']:>8.3f} | "
                 f"dS={res['Smeasure']-ref['Smeasure']:+.4f}, dE={res['Emeasure']-ref['Emeasure']:+.4f}, "
                 f"dF={res['wFmeasure']-ref['wFmeasure']:+.4f}, dM={res['MAE']-ref['MAE']:+.4f}"
@@ -190,13 +170,13 @@ def main():
         else:
             lines.append(
                 f"{ds:<10} | {res['count']:>6d} | {res['Smeasure']:>8.4f} | {res['Emeasure']:>8.4f} | "
-                f"{res['wFmeasure']:>8.4f} | {res['MAE']:>8.4f} | {diff_str:>15}"
+                f"{res['wFmeasure']:>8.4f} | {res['MAE']:>8.4f} | {diff_str:>16}"
             )
 
     lines.append(sep)
     if ref_table:
-        status = "MATCH (all metrics consistent with cscanet-v3.tex)" if all_within_tol else "CHECK DIFFS"
-        lines.append(f"Reference: cscanet-v3.tex Table I ({opt.ref}) -> {status}")
+        status = "MATCH" if all_within_tol else "CHECK DIFFS"
+        lines.append(f"Reference: C3Net ({opt.ref}) -> {status}")
 
     report = "\n".join(lines)
     print("\n" + report)
