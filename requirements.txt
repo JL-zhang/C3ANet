@@ -1,8 +1,3 @@
-# Runtime Environment
-# Python >= 3.9 (tested with Python 3.9)
-# CUDA >= 11.8 (tested with CUDA 12.x; CPU fallback supported)
-# PyTorch >= 1.12.0 (tested with PyTorch 2.x)
-
 torch>=1.12.0
 torchvision>=0.13.0
 timm>=0.9.8
