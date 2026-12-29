@@ -5,11 +5,11 @@ from datetime import datetime
 import torch
 from torch.utils.data import DataLoader
 
-from models import build_c3net, load_c3net_checkpoint
+from models import build_c3anet, load_c3anet_checkpoint
 from utils import (
     AverageMeter,
     CODTrainDataset,
-    c3net_loss,
+    c3anet_loss,
     clip_gradient,
     poly_lr,
     save_checkpoint,
@@ -45,7 +45,7 @@ def main():
     seed_everything(opt.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    model = build_c3net(
+    model = build_c3anet(
         variant=opt.variant,
         img_size=opt.img_size,
         swin_ckpt=opt.swin_ckpt,
@@ -54,7 +54,7 @@ def main():
     ).to(device)
 
     if opt.resume is not None:
-        load_c3net_checkpoint(model, opt.resume, strict=True)
+        load_c3anet_checkpoint(model, opt.resume, strict=True)
 
     train_dataset = CODTrainDataset(opt.data_root, img_size=opt.img_size)
     train_loader = DataLoader(
@@ -72,7 +72,7 @@ def main():
     optimizer = torch.optim.AdamW(trainable_params, lr=opt.lr, weight_decay=opt.weight_decay)
 
     print(
-        f"[C3Net-{opt.variant}] device={device} img_size={opt.img_size} "
+        f"[C3ANet-{opt.variant}] device={device} img_size={opt.img_size} "
         f"freeze_backbone={opt.freeze_backbone} total={total_count:.2f}M "
         f"trainable={trainable_count:.2f}M samples={len(train_dataset)}"
     )
@@ -95,7 +95,7 @@ def main():
 
             optimizer.zero_grad(set_to_none=True)
             preds, edges = model(images, depths, epoch=epoch + 1)
-            loss, loss_seg, loss_edge = c3net_loss(preds, edges, gts, edges_gt)
+            loss, loss_seg, loss_edge = c3anet_loss(preds, edges, gts, edges_gt)
             loss.backward()
             clip_gradient(optimizer, opt.clip)
             optimizer.step()
@@ -117,7 +117,7 @@ def main():
         print(f"[Epoch {epoch + 1:03d}] time {elapsed:.1f}s avg_loss {loss_meter.avg:.4f}")
 
         if (epoch + 1) % opt.save_freq == 0 or (epoch + 1) == opt.epochs:
-            ckpt_name = f"C3Net_{opt.variant}_{opt.img_size}_epoch{epoch + 1}.pth"
+            ckpt_name = f"C3ANet_{opt.variant}_{opt.img_size}_epoch{epoch + 1}.pth"
             ckpt_path = os.path.join(opt.save_dir, ckpt_name)
             save_checkpoint(
                 model,

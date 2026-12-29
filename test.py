@@ -7,7 +7,7 @@ import torch.nn.functional as F
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
-from models import build_c3net, load_c3net_checkpoint
+from models import build_c3anet, load_c3anet_checkpoint
 from utils import CODTestDataset
 
 
@@ -36,12 +36,12 @@ def main():
     opt = parse_args()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    model = build_c3net(
+    model = build_c3anet(
         variant=opt.variant,
         img_size=opt.img_size,
         freeze_backbone=True,
     )
-    meta = load_c3net_checkpoint(model, opt.ckpt, strict=True)
+    meta = load_c3anet_checkpoint(model, opt.ckpt, strict=True)
     epoch = int(meta.get("epoch", 50)) if isinstance(meta, dict) else 50
     model.to(device).eval()
 
@@ -52,13 +52,13 @@ def main():
 
         dataset = CODTestDataset(dataset_root, img_size=opt.img_size)
         loader = DataLoader(dataset, batch_size=1, shuffle=False, num_workers=opt.num_workers)
-        out_dir = os.path.join(opt.save_dir, f"C3Net_{opt.variant}", dataset_name)
+        out_dir = os.path.join(opt.save_dir, f"C3ANet_{opt.variant}", dataset_name)
         os.makedirs(out_dir, exist_ok=True)
         edge_dir = os.path.join(out_dir, "Edge")
         if opt.save_edge:
             os.makedirs(edge_dir, exist_ok=True)
 
-        for images, depths, orig_sizes, names in tqdm(loader, desc=f"C3Net-{opt.variant} [{dataset_name}]"):
+        for images, depths, orig_sizes, names in tqdm(loader, desc=f"C3ANet-{opt.variant} [{dataset_name}]"):
             images = images.to(device, non_blocking=True)
             depths = depths.to(device, non_blocking=True)
             orig_h = int(orig_sizes[0, 0].item())

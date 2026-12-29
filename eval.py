@@ -114,7 +114,7 @@ def evaluate_dataset(pred_dir: str, gt_dir: str, desc: str = "", verbose: bool =
 
 def parse_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--pred_root", type=str, default="./Pred/C3Net")
+    parser.add_argument("--pred_root", type=str, default="./Pred/C3ANet")
     parser.add_argument("--data_root", type=str, default="./Data")
     parser.add_argument("--datasets", type=str, nargs="+", default=["CHAMELEON", "CAMO", "COD10K", "NC4K"])
     parser.add_argument("--ref", type=str, default="RS_504", choices=["RS_504", "RS_416", "RS_384", "R_504", "S_504", "none"])
@@ -176,7 +176,7 @@ def main():
     lines.append(sep)
     if ref_table:
         status = "MATCH" if all_within_tol else "CHECK DIFFS"
-        lines.append(f"Reference: C3Net ({opt.ref}) -> {status}")
+        lines.append(f"Reference: C3ANet ({opt.ref}) -> {status}")
 
     report = "\n".join(lines)
     print("\n" + report)
