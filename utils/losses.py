@@ -23,7 +23,7 @@ def dice_loss(pred, target, smooth=1.0):
     return (1.0 - num / den).mean()
 
 
-def c3net_loss(preds, edges, gt, edge_gt):
+def c3anet_loss(preds, edges, gt, edge_gt):
     seg_losses = [structure_loss(p, gt) for p in preds]
     edge_losses = [dice_loss(e, edge_gt) for e in edges]
     loss_seg = sum(seg_losses)
