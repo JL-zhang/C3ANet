@@ -6,7 +6,7 @@ C₃ANet revisits multi-cue camouflaged object detection (COD) from the perspect
 
 ## Acknowledgements
 
-We sincerely thank **Deng-Ping Fan** and **Bojian Zhang** for their insightful discussions, valuable suggestions, and helpful feedback on this work. We also acknowledge the open-source contributions of [Depth Anything](https://github.com/LiheYoung/Depth-Anything) and [PySODMetrics](https://github.com/lartpang/PySODMetrics).
+We sincerely thank **Deng-Ping Fan** for his insightful discussions, valuable suggestions, and helpful feedback on this work. We also acknowledge the open-source contributions of [Depth Anything](https://github.com/LiheYoung/Depth-Anything) and [PySODMetrics](https://github.com/lartpang/PySODMetrics).
 
 ## Requirements
 
